@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { lecturers } from '../data/lecturers';
+import Modal from '../components/modal'; // *
 import '../components/lectors/Lectors.css';
 
 const LecturerDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false); // *
 
   const lecturer = lecturers.find(l => l.id === Number(id));
 
@@ -44,42 +46,54 @@ const LecturerDetailPage = () => {
             <li><strong>Стаж:</strong> {lecturer.experience}</li>
             <li><strong>Учёная степень:</strong> {lecturer.degree}</li>
           </ul>
-          <button className="apply-btn" onClick={() => alert(`Заявка отправлена лектору: ${lecturer.name}`)}>
-            Оставить заявку
-          </button>
+          
+          {/* Кнопки */}
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button className="apply-btn" onClick={() => setIsModalOpen(true)}>
+              Подробнее (Дисциплины и Тарифы)
+            </button>
+            <button className="apply-btn" onClick={() => alert(`Заявка отправлена лектору: ${lecturer.name}`)}>
+              Оставить заявку
+            </button>
+          </div>
         </div>
       </article>
 
-      {lecturer.disciplines.length > 0 && (
-        <section className="lecturer-section">
-          <h3>Преподаваемые дисциплины</h3>
-          <div className="disciplines-grid">
-            {lecturer.disciplines.map((d, i) => (
-              <div key={i} className="discipline-card">
-                <h4>{d.title}</h4>
-                <p className="discipline-desc">{d.description}</p>
-                <ul className="discipline-topics">
-                  {d.topics.map((t, j) => <li key={j}>{t}</li>)}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+        <h2 style={{ marginTop: 0 }}>Подробности о лекторе: {lecturer.name}</h2>
 
-      {lecturer.tariffs.length > 0 && (
-        <section className="lecturer-section">
-          <h3>Тарифы</h3>
-          <div className="tariffs-grid">
-            {lecturer.tariffs.map((t, i) => (
-              <div key={i} className="tariff-card">
-                <span className="tariff-name">{t.name}</span>
-                <span className="tariff-price">{t.price}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+        {lecturer.disciplines.length > 0 && (
+          <section className="lecturer-section" style={{ marginTop: '20px' }}>
+            <h3>Преподаваемые дисциплины</h3>
+            <div className="disciplines-grid">
+              {lecturer.disciplines.map((d, i) => (
+                <div key={i} className="discipline-card">
+                  <h4>{d.title}</h4>
+                  <p className="discipline-desc">{d.description}</p>
+                  <ul className="discipline-topics">
+                    {d.topics.map((t, j) => <li key={j}>{t}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {lecturer.tariffs.length > 0 && (
+          <section className="lecturer-section" style={{ marginTop: '20px' }}>
+            <h3>Тарифы</h3>
+            <div className="tariffs-grid">
+              {lecturer.tariffs.map((t, i) => (
+                <div key={i} className="tariff-card">
+                  <span className="tariff-name">{t.name}</span>
+                  <span className="tariff-price">{t.price}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </Modal>
     </div>
   );
 };
